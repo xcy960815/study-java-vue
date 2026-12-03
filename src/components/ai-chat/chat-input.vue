@@ -9,7 +9,7 @@
         :maxlength="2000"
         show-word-limit
         :placeholder="placeholder"
-        @keydown.enter.prevent="handleEnterKey"
+        @keydown.enter="handleEnterKey"
       />
     </div>
 
@@ -118,6 +118,7 @@ const buttonDisabled = computed(() => {
  */
 const handleEnterKey = (event: Event) => {
   if ('shiftKey' in event && event.shiftKey) return
+  event.preventDefault()
   if (buttonDisabled.value) return
   handleSubmit()
 }
