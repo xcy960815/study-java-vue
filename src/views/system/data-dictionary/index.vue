@@ -1,110 +1,115 @@
 <template>
-  <div class="data-dictionary-container h-full w-full relative">
-    <el-form
-      class="search-form"
-      :model="dataDictionaryQueryParams"
-      ref="dataDictionaryQueryFormRef"
-      inline
-    >
-      <el-form-item label="字典类型" prop="dictType">
-        <el-input
-          v-model="dataDictionaryQueryParams.dictType"
-          placeholder="请输入字典类型"
-          clearable
-        />
-      </el-form-item>
-      <el-form-item label="字典名称" prop="dictName">
-        <el-input
-          v-model="dataDictionaryQueryParams.dictName"
-          placeholder="请输入字典名称"
-          clearable
-        />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select
-          v-model="dataDictionaryQueryParams.status"
-          placeholder="请选择状态"
-          style="width: 200px"
-          clearable
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">数据字典</h1>
+        <p class="page-header__desc">维护业务枚举类型与各字典项取值</p>
+      </div>
+    </header>
+
+    <div v-show="showSearch" class="filter-bar">
+      <el-form
+        class="search-form"
+        :model="dataDictionaryQueryParams"
+        ref="dataDictionaryQueryFormRef"
+        inline
+      >
+        <el-form-item label="字典类型" prop="dictType">
+          <el-input
+            v-model="dataDictionaryQueryParams.dictType"
+            placeholder="请输入字典类型"
+            clearable
+          />
+        </el-form-item>
+        <el-form-item label="字典名称" prop="dictName">
+          <el-input
+            v-model="dataDictionaryQueryParams.dictName"
+            placeholder="请输入字典名称"
+            clearable
+          />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-select
+            v-model="dataDictionaryQueryParams.status"
+            placeholder="请选择状态"
+            style="width: 200px"
+            clearable
+          >
+            <el-option label="启用" :value="1" />
+            <el-option label="禁用" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="handleQuery">搜索</el-button>
+          <el-button @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <div class="table-card">
+      <Handle-ToolBar v-model:showSearch="showSearch" @queryTableData="handleGetDataDictionaryList">
+        <el-button v-hasPermi="['system:data-dict:add']" type="primary" @click="handleAddDictionary">
+          新增字典
+        </el-button>
+      </Handle-ToolBar>
+      <el-table
+        v-loading="dataDictionaryListInfo.loading"
+        :data="dataDictionaryListInfo.tableData"
+      >
+        <el-table-column align="center" type="index" label="序号" width="55" />
+        <el-table-column align="center" prop="dictType" label="字典类型" width="150" />
+        <el-table-column align="center" prop="dictCode" label="字典编码" width="150" />
+        <el-table-column align="center" prop="dictName" label="字典名称" width="150" />
+        <el-table-column align="center" prop="dictValue" label="字典值" width="100" />
+        <el-table-column align="center" prop="sortOrder" label="排序号" width="80" />
+        <el-table-column align="center" prop="status" label="状态" width="80">
+          <template #default="scope">
+            <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
+              {{ scope.row.status === 1 ? '启用' : '禁用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column align="center" prop="createdTime" label="创建时间" width="280" />
+        <el-table-column
+          v-if="showActionColumn"
+          align="center"
+          label="操作"
+          width="180"
+          fixed="right"
         >
-          <el-option label="启用" :value="1" />
-          <el-option label="禁用" :value="0" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleQuery">搜索</el-button>
-        <el-button @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
-    <Handle-ToolBar v-model:showSearch="showSearch" @queryTableData="handleGetDataDictionaryList">
-      <el-button
-        v-hasPermi="['system:data-dict:add']"
-        size="small"
-        type="primary"
-        @click="handleAddDictionary"
-      >
-        新增字典
-      </el-button>
-    </Handle-ToolBar>
-    <el-table
-      border
-      class="data-dictionary-table"
-      v-loading="dataDictionaryListInfo.loading"
-      :data="dataDictionaryListInfo.tableData"
-    >
-      <el-table-column align="center" type="index" label="序号" width="55" />
-      <el-table-column align="center" prop="dictType" label="字典类型" width="150" />
-      <el-table-column align="center" prop="dictCode" label="字典编码" width="150" />
-      <el-table-column align="center" prop="dictName" label="字典名称" width="150" />
-      <el-table-column align="center" prop="dictValue" label="字典值" width="100" />
-      <el-table-column align="center" prop="sortOrder" label="排序号" width="80" />
-      <el-table-column align="center" prop="status" label="状态" width="80">
-        <template #default="scope">
-          <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
-            {{ scope.row.status === 1 ? '启用' : '禁用' }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" prop="createdTime" label="创建时间" width="280" />
-      <el-table-column
-        v-if="showActionColumn"
-        align="center"
-        label="操作"
-        width="180"
-        fixed="right"
-      >
-        <template #default="scope">
-          <el-button
-            v-hasPermi="['system:data-dict:edit']"
-            type="primary"
-            link
-            @click="handleUpdateDictionary(scope.row)"
-          >
-            修改
-          </el-button>
-          <el-button
-            v-hasPermi="['system:data-dict:remove']"
-            type="danger"
-            link
-            @click="handleDeleteDictionary(scope.row)"
-          >
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+          <template #default="scope">
+            <el-button
+              v-hasPermi="['system:data-dict:edit']"
+              type="primary"
+              link
+              @click="handleUpdateDictionary(scope.row)"
+            >
+              修改
+            </el-button>
+            <el-button
+              v-hasPermi="['system:data-dict:remove']"
+              type="danger"
+              link
+              @click="handleDeleteDictionary(scope.row)"
+            >
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <el-pagination
-      v-model:current-page="dataDictionaryQueryParams.pageNum"
-      v-model:page-size="dataDictionaryQueryParams.pageSize"
-      :total="dataDictionaryListInfo.total"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
+      <el-pagination
+        v-model:current-page="dataDictionaryQueryParams.pageNum"
+        v-model:page-size="dataDictionaryQueryParams.pageSize"
+        :page-sizes="[10, 20, 30, 40]"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="dataDictionaryListInfo.total"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
+    </div>
 
-    <!-- 添加或修改字典对话框 -->
     <el-dialog
-      class="system-data-dictionary-dialog"
       :title="dataDictionaryDialogTitle"
       v-model="dataDictionaryDialogVisible"
       width="500px"
@@ -147,8 +152,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleConfirm">确 定</el-button>
-          <el-button @click="dataDictionaryDialogVisible = false">取 消</el-button>
+          <el-button @click="dataDictionaryDialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="handleConfirm">确认</el-button>
         </div>
       </template>
     </el-dialog>
@@ -218,9 +223,6 @@ const dataDictionaryFormRef = ref<FormInstance>()
 const dataDictionaryDialogTitle = ref('')
 const dataDictionaryDialogVisible = ref(false)
 
-/**
- * @description 获取数据字典列表
- */
 const handleGetDataDictionaryList = async () => {
   dataDictionaryListInfo.loading = true
   const res = await getDataDictList(dataDictionaryQueryParams).finally(() => {
@@ -230,22 +232,17 @@ const handleGetDataDictionaryList = async () => {
   dataDictionaryListInfo.total = res.total
 }
 
-// 搜索按钮操作
 const handleQuery = () => {
   dataDictionaryQueryParams.pageNum = 1
   dataDictionaryQueryParams.pageSize = 10
   handleGetDataDictionaryList()
 }
 
-// 重置按钮操作
 const resetQuery = () => {
   dataDictionaryQueryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/**
- * @description 新增字典
- */
 const handleAddDictionary = () => {
   dataDictionaryDialogVisible.value = true
   dataDictionaryDialogTitle.value = '添加字典'
@@ -254,9 +251,6 @@ const handleAddDictionary = () => {
   })
 }
 
-/**
- * @description 修改字典
- */
 const handleUpdateDictionary = (row: DataDictionaryVo) => {
   dataDictionaryDialogVisible.value = true
   dataDictionaryDialogTitle.value = '修改字典'
@@ -266,9 +260,6 @@ const handleUpdateDictionary = (row: DataDictionaryVo) => {
   })
 }
 
-/**
- * @description 提交按钮
- */
 const handleConfirm = async () => {
   const valid = await dataDictionaryFormRef.value?.validate().catch(() => false)
   if (!valid) return
@@ -282,9 +273,6 @@ const handleConfirm = async () => {
   handleGetDataDictionaryList()
 }
 
-/**
- * @description 删除字典
- */
 const handleDeleteDictionary = (row: DataDictionaryVo) => {
   ElMessageBox.confirm('确认要删除该字典吗？', '警告', {
     type: 'warning',
@@ -297,119 +285,20 @@ const handleDeleteDictionary = (row: DataDictionaryVo) => {
   })
 }
 
-// 分页大小改变
 const handleSizeChange = (val: number) => {
   dataDictionaryQueryParams.pageSize = val
   dataDictionaryQueryParams.pageNum = 1
   handleGetDataDictionaryList()
 }
 
-// 页码改变
 const handleCurrentChange = (val: number) => {
   dataDictionaryQueryParams.pageNum = val
   handleGetDataDictionaryList()
 }
 
-const showSearch = ref(false)
+const showSearch = ref(true)
 
 onMounted(() => {
   handleGetDataDictionaryList()
 })
 </script>
-
-<style lang="less" scoped>
-.data-dictionary-container {
-  position: relative;
-  padding: 16px;
-  background-color: var(--el-bg-color);
-  min-height: 100%;
-  border-radius: 4px;
-
-  .search-form {
-    background-color: var(--el-bg-color-overlay);
-    padding: 16px;
-    border-radius: 4px;
-    margin-bottom: 16px;
-    border: 1px solid var(--el-border-color-light);
-
-    :deep(.el-form-item) {
-      margin-bottom: 16px;
-      margin-right: 16px;
-
-      &:last-child {
-        margin-right: 0;
-      }
-
-      .el-form-item__label {
-        color: var(--el-text-color-primary);
-      }
-
-      .el-input__wrapper {
-        background-color: var(--el-bg-color);
-      }
-    }
-  }
-
-  .data-dictionary-table {
-    margin-bottom: 16px;
-    background-color: var(--el-bg-color-overlay);
-    border-radius: 4px;
-    overflow: hidden;
-
-    :deep(.el-table__header) {
-      background-color: var(--el-bg-color-overlay);
-
-      th {
-        background-color: var(--el-bg-color-overlay);
-        color: var(--el-text-color-primary);
-        font-weight: 600;
-      }
-    }
-
-    :deep(.el-table__body) {
-      td {
-        background-color: var(--el-bg-color-overlay);
-        color: var(--el-text-color-regular);
-      }
-    }
-
-    :deep(.el-table--border) {
-      border-color: var(--el-border-color-light);
-    }
-
-    :deep(.el-table__cell) {
-      border-color: var(--el-border-color-light);
-    }
-  }
-}
-
-.system-data-dictionary-dialog {
-  :deep(.el-dialog__header) {
-    border-bottom: 1px solid var(--el-border-color-light);
-    padding: 16px 20px;
-    margin: 0;
-
-    .el-dialog__title {
-      color: var(--el-text-color-primary);
-      font-weight: 600;
-    }
-  }
-
-  :deep(.el-dialog__body) {
-    padding: 20px;
-  }
-
-  :deep(.el-dialog__footer) {
-    border-top: 1px solid var(--el-border-color-light);
-    padding: 16px 20px;
-  }
-
-  :deep(.el-form-item__label) {
-    color: var(--el-text-color-primary);
-  }
-
-  :deep(.el-input__wrapper) {
-    background-color: var(--el-bg-color);
-  }
-}
-</style>

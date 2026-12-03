@@ -1,6 +1,14 @@
 <template>
-  <div class="order-list-container h-full w-full relative">
-    <el-form v-show="showSearch" :model="queryFormData" label-width="auto" inline>
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">订单管理</h1>
+        <p class="page-header__desc">查询订单、提交新单并完成支付与状态流转</p>
+      </div>
+    </header>
+
+    <div v-show="showSearch" class="filter-bar">
+      <el-form :model="queryFormData" label-width="auto" inline class="search-form">
       <el-form-item label="订单号">
         <el-input v-model="queryFormData.orderNo" clearable placeholder="订单号" />
       </el-form-item>
@@ -21,15 +29,17 @@
         <el-button type="primary" @click="getOrderList">查询</el-button>
         <el-button @click="resetQuery">重置</el-button>
       </el-form-item>
-    </el-form>
+      </el-form>
+    </div>
 
-    <Handle-ToolBar v-model:showSearch="showSearch" @queryTableData="getOrderList">
+    <div class="table-card">
+      <Handle-ToolBar v-model:showSearch="showSearch" @queryTableData="getOrderList">
       <el-button v-hasPermi="['order:add']" type="primary" @click="openPlaceOrderDialog()">
         提交订单
       </el-button>
-    </Handle-ToolBar>
+      </Handle-ToolBar>
 
-    <el-table v-loading="listLoading" border :data="orderInfo.tableData" style="width: 100%">
+      <el-table v-loading="listLoading" :data="orderInfo.tableData" style="width: 100%">
       <el-table-column align="center" prop="orderNo" label="订单号" min-width="190" />
       <el-table-column align="center" prop="userName" label="收货人" width="110" />
       <el-table-column align="center" prop="totalPrice" label="总金额" width="120">
@@ -101,17 +111,18 @@
           </el-button>
         </template>
       </el-table-column>
-    </el-table>
+      </el-table>
 
-    <el-pagination
-      v-model:current-page="orderInfo.pageNum"
-      v-model:page-size="orderInfo.pageSize"
-      :page-sizes="[10, 20, 30, 40]"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="orderInfo.total"
-      @size-change="getOrderList"
-      @current-change="getOrderList"
-    />
+      <el-pagination
+        v-model:current-page="orderInfo.pageNum"
+        v-model:page-size="orderInfo.pageSize"
+        :page-sizes="[10, 20, 30, 40]"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="orderInfo.total"
+        @size-change="getOrderList"
+        @current-change="getOrderList"
+      />
+    </div>
 
     <el-dialog v-model="placeDialogVisible" title="提交订单" width="760px" destroy-on-close>
       <el-form
@@ -154,7 +165,7 @@
               <el-checkbox v-model="item.selected" :disabled="item.stockNum <= 0">
                 {{ item.goodsName }}
               </el-checkbox>
-              <span class="goods-price">¥ {{ item.sellingPrice }}</span>
+              <span class="goods-price tabular-nums">¥ {{ item.sellingPrice }}</span>
               <span class="goods-stock">库存 {{ item.stockNum }}</span>
               <el-input-number
                 v-model="item.quantity"
@@ -571,8 +582,9 @@ onBeforeUnmount(() => eventEmitter.off('order-paid', handleOrderPaid))
   width: 100%;
   max-height: 320px;
   overflow-y: auto;
-  border: 1px solid var(--el-border-color);
-  border-radius: 4px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-bg-subtle);
   padding: 8px 12px;
 }
 
@@ -582,7 +594,12 @@ onBeforeUnmount(() => eventEmitter.off('order-paid', handleOrderPaid))
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
+  border-bottom: 1px solid var(--app-border-subtle);
+  transition: background-color 0.15s ease;
+}
+
+.checkout-goods-row:hover {
+  background: var(--app-bg-hover);
 }
 
 .checkout-goods-row:last-child {
@@ -594,6 +611,6 @@ onBeforeUnmount(() => eventEmitter.off('order-paid', handleOrderPaid))
 }
 
 .goods-stock {
-  color: var(--el-text-color-secondary);
+  color: var(--app-text-secondary);
 }
 </style>

@@ -1,14 +1,13 @@
 <template>
-  <div class="server-monitor">
-    <div class="monitor-header">
-      <div class="header-title">
-        <el-icon class="title-icon"><Monitor /></el-icon>
-        <h2>服务器监控</h2>
+  <div class="page-shell">
+    <header class="page-header">
+      <div class="flex items-center gap-2">
+        <h1 class="page-header__title">服务器监控</h1>
         <el-tag :type="isConnected ? 'success' : 'info'" effect="light">
           {{ isConnected ? '实时监控中' : '未连接' }}
         </el-tag>
       </div>
-      <div class="header-actions">
+      <div>
         <el-button
           v-if="!isConnected"
           type="primary"
@@ -22,9 +21,8 @@
           停止监控
         </el-button>
       </div>
-    </div>
+    </header>
 
-    <!-- 系统基础信息 -->
     <el-card class="system-info-card" v-if="serverInfo">
       <template #header>
         <div class="card-header">
@@ -63,7 +61,6 @@
       </el-descriptions>
     </el-card>
 
-    <!-- 指标卡（快捷选择暗色主题时同样联动：数值与描边用 Element 状态色） -->
     <div class="metric-cards">
       <MetricCard
         v-for="metric in metrics"
@@ -73,7 +70,6 @@
       />
     </div>
 
-    <!-- 历史趋势 -->
     <el-card class="history-card">
       <template #header>
         <div class="card-header history-header">
@@ -114,7 +110,7 @@
  */
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Monitor, VideoPlay, VideoPause, Platform } from '@element-plus/icons-vue'
+import { VideoPlay, VideoPause, Platform } from '@element-plus/icons-vue'
 import MetricCard from './metric-card.vue'
 import {
   METRIC_OPTIONS,
@@ -277,111 +273,53 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-.server-monitor {
-  padding: 20px;
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
 
-  .monitor-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-
-    .header-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      .title-icon {
-        font-size: 28px;
-        color: var(--sj-primary);
-      }
-
-      h2 {
-        margin: 0;
-        font-size: 24px;
-        font-weight: 600;
-        color: var(--el-text-color-primary);
-      }
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-  }
-
-  .system-info-card {
-    margin-bottom: 20px;
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 16px;
-      font-weight: 600;
-
-      .el-icon {
-        font-size: 20px;
-      }
-    }
-  }
-
-  .metric-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-
-  .history-card {
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .history-header {
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .history-controls {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .metric-select {
-      width: 220px;
-    }
-
-    .history-chart-wrap {
-      position: relative;
-      min-height: 320px;
-    }
-
-    .history-chart {
-      height: 320px;
-    }
-
-    .history-empty {
-      position: absolute;
-      inset: 0;
-      background: color-mix(in srgb, var(--el-bg-color) 80%, transparent);
-    }
+  .el-icon {
+    font-size: 20px;
   }
 }
 
-@media (max-width: 760px) {
-  .server-monitor .monitor-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
+.metric-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.history-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.history-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.metric-select {
+  width: 220px;
+}
+
+.history-chart-wrap {
+  position: relative;
+  min-height: 320px;
+}
+
+.history-chart {
+  height: 320px;
+}
+
+.history-empty {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--el-bg-color) 80%, transparent);
 }
 </style>

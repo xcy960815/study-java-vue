@@ -1,34 +1,42 @@
 <template>
-  <div class="h-full w-full">
-    <div class="mb-4">
-      <el-button v-hasPermi="['goods:add']" type="primary" @click="openCreate()">
-        新增分类
-      </el-button>
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">商品分类</h1>
+        <p class="page-header__desc">维护商品多级分类结构</p>
+      </div>
+    </header>
+
+    <div class="table-card">
+      <div>
+        <el-button v-hasPermi="['goods:add']" type="primary" @click="openCreate()">
+          新增分类
+        </el-button>
+      </div>
+      <el-table
+        row-key="categoryId"
+        :data="categoryTree"
+        :tree-props="{ children: 'children' }"
+        default-expand-all
+      >
+        <el-table-column prop="categoryName" label="分类名称" min-width="180" />
+        <el-table-column prop="categoryLevel" label="层级" width="80" align="center" />
+        <el-table-column prop="orderNum" label="排序" width="80" align="center" />
+        <el-table-column label="操作" width="220" align="center">
+          <template #default="{ row }">
+            <el-button v-hasPermi="['goods:add']" link type="primary" @click="openCreate(row)">
+              新增下级
+            </el-button>
+            <el-button v-hasPermi="['goods:edit']" link type="primary" @click="openEdit(row)">
+              编辑
+            </el-button>
+            <el-button v-hasPermi="['goods:remove']" link type="danger" @click="handleDelete(row)">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
     </div>
-    <el-table
-      border
-      row-key="categoryId"
-      :data="categoryTree"
-      :tree-props="{ children: 'children' }"
-      default-expand-all
-    >
-      <el-table-column prop="categoryName" label="分类名称" min-width="180" />
-      <el-table-column prop="categoryLevel" label="层级" width="80" align="center" />
-      <el-table-column prop="orderNum" label="排序" width="80" align="center" />
-      <el-table-column label="操作" width="220" align="center">
-        <template #default="{ row }">
-          <el-button v-hasPermi="['goods:add']" link type="primary" @click="openCreate(row)">
-            新增下级
-          </el-button>
-          <el-button v-hasPermi="['goods:edit']" link type="primary" @click="openEdit(row)">
-            编辑
-          </el-button>
-          <el-button v-hasPermi="['goods:remove']" link type="danger" @click="handleDelete(row)">
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="480px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">

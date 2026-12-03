@@ -10,7 +10,7 @@
       @update:model-value="handleChange"
     >
       <template #default="{ item }">
-        <div class="icon-option" style="display: flex; align-items: center">
+        <div class="icon-option">
           <icon :name="item.value" class="option-icon" />
           <span class="option-label">{{ item.label }}</span>
         </div>
@@ -56,11 +56,17 @@ const handleChange = (value: string) => {
   gap: 12px;
 
   .menu-icon-select {
-    width: 240px;
+    flex: 1;
+    min-width: 240px;
   }
 
   .preview-icon {
     font-size: 24px;
+  }
+
+  .icon-option {
+    display: flex;
+    align-items: center;
   }
 }
 

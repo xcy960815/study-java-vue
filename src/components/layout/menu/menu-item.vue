@@ -1,5 +1,5 @@
 <template>
-  <template v-for="menuItem in menuData" :key="menuItem.path">
+  <template v-for="menuItem in props.menuData" :key="menuItem.path">
     <el-sub-menu v-if="hasSubMenu(menuItem)" :index="menuItem.path">
       <template #title>
         <icon v-if="menuItem.meta?.icon" :name="menuItem.meta?.icon" class="icon"></icon>
@@ -19,10 +19,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, type PropType } from 'vue'
-import { type RouteRecordRaw, useRouter } from 'vue-router'
-
-const router = useRouter()
+import { type PropType } from 'vue'
+import { type RouteRecordRaw } from 'vue-router'
 
 const props = defineProps({
   menuData: {
@@ -31,10 +29,6 @@ const props = defineProps({
       return []
     },
   },
-})
-
-const menuData = computed(() => {
-  return props.menuData
 })
 
 const hasSubMenu = (menuItem: RouteRecordRaw) => {

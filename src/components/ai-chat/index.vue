@@ -2,16 +2,22 @@
   <div class="ai-chat-container flex flex-col h-full">
     <div
       ref="conversationListRef"
-      class="flex-1 my-2 conversation-list overflow-y-auto"
+      class="conversation-list flex-1 min-h-0 overflow-y-auto px-6 py-5"
       @scroll="handleScroll"
     >
+      <div v-if="conversationList.length === 0" class="chat-empty">
+        <p>开始一段对话</p>
+        <p>输入问题后按 Enter 发送</p>
+      </div>
       <chat-message-list
+        v-else
         :conversation-list="conversationList"
         :render-content="renderContent"
         :role-alias="roleAlias"
       />
     </div>
     <chat-input
+      class="px-6 pb-5 pt-2"
       :conversation="currentConversation"
       v-bind="$attrs"
       @send="handleSend"
@@ -102,6 +108,22 @@ useCopyCode()
 
   &::-webkit-scrollbar-thumb {
     @apply bg-slate-300 dark:bg-slate-600 rounded-full;
+  }
+}
+
+.chat-empty {
+  height: 100%;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--app-text-muted);
+  font-size: 14px;
+
+  p {
+    margin: 0;
   }
 }
 </style>

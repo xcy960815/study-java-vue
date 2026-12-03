@@ -1,7 +1,14 @@
 <template>
-  <!-- 商品列表 -->
-  <div class="goods-list-container h-full w-full relative">
-    <el-form :model="queryFormData" label-width="auto" inline v-show="showSearch">
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">商品管理</h1>
+        <p class="page-header__desc">维护商品信息、库存与上架状态</p>
+      </div>
+    </header>
+
+    <div v-show="showSearch" class="filter-bar">
+      <el-form :model="queryFormData" label-width="auto" inline class="search-form">
       <el-form-item label="商品名称">
         <el-input v-model="queryFormData.goodsName" placeholder="商品名称" @change="getGoodsList" />
       </el-form-item>
@@ -33,8 +40,11 @@
           />
         </el-select>
       </el-form-item>
-    </el-form>
-    <Handle-ToolBar v-model:showSearch="showSearch" @queryTableData="getGoodsList">
+      </el-form>
+    </div>
+
+    <div class="table-card">
+      <Handle-ToolBar v-model:showSearch="showSearch" @queryTableData="getGoodsList">
       <el-button
         v-hasPermi="['order:add']"
         type="success"
@@ -46,12 +56,10 @@
       <el-button v-hasPermi="['goods:add']" type="primary" @click="handleClickAddGoods">
         新增商品
       </el-button>
-    </Handle-ToolBar>
+      </Handle-ToolBar>
 
-    <!-- 商品表格 -->
-    <el-table
-      border
-      :data="goodsInfo.tableData"
+      <el-table
+        :data="goodsInfo.tableData"
       style="width: 100%"
       @selection-change="handleSelectionChange"
     >
@@ -70,7 +78,7 @@
             v-if="row.goodsCoverImg"
             :src="row.goodsCoverImg"
             fit="cover"
-            style="width: 80px; height: 80px"
+            class="h-14 w-14 rounded-lg border border-[var(--app-border)]"
             :preview-src-list="[row.goodsCoverImg]"
           />
           <span v-else>无图片</span>
@@ -82,7 +90,7 @@
             v-if="row.goodsCarousel"
             :src="row.goodsCarousel"
             fit="cover"
-            style="width: 80px; height: 80px"
+            class="h-14 w-14 rounded-lg border border-[var(--app-border)]"
             :preview-src-list="getCarouselImageList(row.goodsCarousel)"
           />
           <span v-else>无图片</span>
@@ -138,19 +146,19 @@
           >
         </template>
       </el-table-column>
-    </el-table>
-    <el-pagination
-      v-model:current-page="goodsInfo.pageNum"
-      v-model:page-size="goodsInfo.pageSize"
-      :page-sizes="[10, 20, 30, 40]"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="goodsInfo.total"
-      @size-change="handlePageSizeChange"
-      @current-change="handlePageNumChange"
-    />
+      </el-table>
+      <el-pagination
+        v-model:current-page="goodsInfo.pageNum"
+        v-model:page-size="goodsInfo.pageSize"
+        :page-sizes="[10, 20, 30, 40]"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="goodsInfo.total"
+        @size-change="handlePageSizeChange"
+        @current-change="handlePageNumChange"
+      />
+    </div>
 
-    <!-- 新增/编辑商品弹窗 -->
-    <el-dialog v-model="addOrEditGoodsDialogVisible" :title="addOrEditGoodsDialogTitle">
+    <el-dialog v-model="addOrEditGoodsDialogVisible" :title="addOrEditGoodsDialogTitle" width="640px">
       <el-form
         ref="addOrEditGoodsFormRef"
         :model="addOrEditGoodsFormData"
@@ -351,15 +359,6 @@ const handleClickAddOrEditConfirm = async () => {
     .catch(() => false)
 
   if (!valid) return
-  if (addOrEditGoodsDialogMode.value === 'create') {
-    // result = await insertGoods(addOrEditGoodsFormData)
-  } else {
-    // result = await updateGoods(addOrEditGoodsFormData)
-  }
-  // if (result.code === 200) {
-  //   getGoodsList()
-  //   addOrEditGoodsDialogVisible.value = false
-  // }
 }
 
 const handleClickDeleteGoods = (row: GoodsVo) => {
@@ -369,9 +368,6 @@ const handleClickDeleteGoods = (row: GoodsVo) => {
     type: 'warning',
   })
     .then(async () => {
-      // const result = await deleteGoods<boolean>(row.goodsId)
-      // if (result.code !== 200) return
-      // getGoodsList()
       ElMessage({
         type: 'success',
         message: '操作成功',
@@ -395,17 +391,13 @@ const categoryTree = ref<GoodsCategoryVo[]>([])
  * 获取商品上架状态字典
  */
 const getGoodsSellStatusDict = async () => {
-  try {
-    const res = await getDataDictList({
-      dictType: 'goods_sell_status',
-      status: 1,
-      pageNum: 1,
-      pageSize: 100,
-    })
-    goodsSellStatusOptions.value = res.data
-  } catch (error) {
-    console.error('获取商品上架状态字典失败:', error)
-  }
+  const res = await getDataDictList({
+    dictType: 'goods_sell_status',
+    status: 1,
+    pageNum: 1,
+    pageSize: 100,
+  })
+  goodsSellStatusOptions.value = res.data
 }
 
 /**
@@ -427,18 +419,6 @@ const getGoodsSellStatusTagType = (
   return undefined
 }
 
-/**
- * 获取轮播图第一张图片
- */
-const getFirstCarouselImage = (carousel: string): string => {
-  if (!carousel) return ''
-  const images = carousel.split(',')
-  return images[0]?.trim() || ''
-}
-
-/**
- * 获取轮播图所有图片列表（用于预览）
- */
 const getCarouselImageList = (carousel: string): string[] => {
   if (!carousel) return []
   return carousel

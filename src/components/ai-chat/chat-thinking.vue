@@ -19,7 +19,7 @@
   height: 17px;
   display: block;
   font-size: 0;
-  color: #000;
+  color: var(--app-text-secondary);
   position: relative;
   box-sizing: border-box;
 

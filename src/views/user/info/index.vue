@@ -1,8 +1,14 @@
 <template>
-  <div class="user-info-page p-6">
-    <div class="user-info-layout">
-      <!-- 左侧资料卡 -->
-      <div class="profile-card">
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">个人中心</h1>
+        <p class="page-header__desc">管理个人资料、头像与账号安全</p>
+      </div>
+    </header>
+
+    <div class="user-info-grid">
+      <div class="profile-card surface-card">
         <el-upload
           class="avatar-uploader"
           :show-file-list="false"
@@ -11,11 +17,11 @@
           accept="image/jpeg,image/png"
         >
           <div class="avatar-wrapper">
-            <el-avatar class="user-avatar" shape="square" :size="120" :src="userInfo.avatar">
+            <el-avatar class="user-avatar" shape="square" :size="96" :src="userInfo.avatar">
               {{ userInfo.nickName?.charAt(0) }}
             </el-avatar>
             <div class="avatar-overlay">
-              <el-icon :size="20"><Plus /></el-icon>
+              <el-icon :size="20"><Camera /></el-icon>
             </div>
           </div>
         </el-upload>
@@ -30,15 +36,15 @@
         </el-descriptions>
       </div>
 
-      <!-- 右侧编辑区 -->
-      <div class="edit-card">
+      <div class="edit-card surface-card">
         <el-tabs>
           <el-tab-pane label="基本资料">
             <el-form
               ref="profileFormRef"
               :model="profileFormData"
               :rules="profileFormRules"
-              label-width="80px"
+              label-position="top"
+              class="profile-form"
               status-icon
             >
               <el-form-item label="昵称" prop="nickName">
@@ -80,7 +86,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { Plus } from '@element-plus/icons-vue'
+import { Camera } from '@element-plus/icons-vue'
 import { ElMessage, type FormInstance, type FormRules, type UploadRawFile, type UploadRequestOptions } from 'element-plus'
 import { userModule } from '@apis'
 import { useUserInfoStore } from '@store'
@@ -117,9 +123,6 @@ const initProfileForm = () => {
   profileFormData.address = userInfo.value.address
 }
 
-/**
- * 校验头像文件（jpg/png 且不超过 2MB）
- */
 const beforeAvatarUpload = (file: UploadRawFile) => {
   if (!AVATAR_TYPES.includes(file.type)) {
     ElMessage.error('头像仅支持 jpg / png 格式')
@@ -132,9 +135,6 @@ const beforeAvatarUpload = (file: UploadRawFile) => {
   return true
 }
 
-/**
- * 上传头像并即时更新顶栏
- */
 const handleUploadAvatar = async (options: UploadRequestOptions) => {
   const formData = new FormData()
   formData.append('userId', String(userInfoStore.getId))
@@ -146,9 +146,6 @@ const handleUploadAvatar = async (options: UploadRequestOptions) => {
   }
 }
 
-/**
- * 保存基本资料
- */
 const handleSaveProfile = async () => {
   const valid = await profileFormRef.value?.validate().catch(() => false)
   if (!valid) return
@@ -176,72 +173,67 @@ onMounted(() => {
 </script>
 
 <style lang="less" scoped>
-.user-info-page {
-  .user-info-layout {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 24px;
-    align-items: start;
+.user-info-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+  align-items: start;
 
-    @media (max-width: 992px) {
-      grid-template-columns: 1fr;
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-card {
+  text-align: center;
+
+  .avatar-wrapper {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+
+    .user-avatar {
+      border: 2px solid var(--app-border, var(--el-border-color-light));
+      border-radius: 16px;
+    }
+
+    .avatar-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background-color: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    &:hover .avatar-overlay {
+      opacity: 1;
     }
   }
 
-  .profile-card,
-  .edit-card {
-    background: var(--el-bg-color);
-    border-radius: 8px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.03);
-    padding: 24px;
+  .profile-card__name {
+    margin: 16px 0 4px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--app-text-primary, var(--el-text-color-primary));
   }
 
-  .profile-card {
-    text-align: center;
-
-    .avatar-wrapper {
-      position: relative;
-      display: inline-block;
-      cursor: pointer;
-
-      .user-avatar {
-        border: 2px solid var(--el-border-color-light);
-      }
-
-      .avatar-overlay {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 4px;
-        background-color: rgba(0, 0, 0, 0.4);
-        color: #fff;
-        opacity: 0;
-        transition: opacity 0.3s;
-      }
-
-      &:hover .avatar-overlay {
-        opacity: 1;
-      }
-    }
-
-    .profile-card__name {
-      margin: 16px 0 4px;
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--el-text-color-primary);
-    }
-
-    .profile-card__sign {
-      margin: 0 0 20px;
-      font-size: 13px;
-      color: var(--el-text-color-secondary);
-    }
-
-    .profile-card__desc {
-      text-align: left;
-    }
+  .profile-card__sign {
+    margin: 0 0 20px;
+    font-size: 13px;
+    color: var(--app-text-secondary, var(--el-text-color-secondary));
   }
+
+  .profile-card__desc {
+    text-align: left;
+  }
+}
+
+.profile-form {
+  max-width: 480px;
 }
 </style>

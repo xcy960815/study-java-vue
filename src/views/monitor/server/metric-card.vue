@@ -3,13 +3,13 @@
     <div class="metric-card__label">{{ metric.label }}</div>
     <NumberFlow
       v-if="metric.value !== null"
-      class="metric-card__value"
+      class="metric-card__value tabular-nums"
       :value="animatedValue"
       :format="METRIC_NUMBER_FORMAT"
       suffix="%"
       locales="zh-CN"
     />
-    <div v-else class="metric-card__value">--</div>
+    <div v-else class="metric-card__value tabular-nums">--</div>
     <div class="metric-card__footer">
       <span>实时采集</span>
       <span>{{ getStatusText(metric.status) }}</span>
@@ -46,9 +46,9 @@ defineProps({
 <style scoped lang="scss">
 .metric-card {
   min-height: 130px;
-  border: 1px solid var(--el-border-color);
-  border-radius: 8px;
-  background: var(--el-bg-color);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-bg-surface);
   padding: 16px 20px;
   transition: border-color 0.3s ease;
 
@@ -62,7 +62,6 @@ defineProps({
     color: var(--el-text-color-primary);
     font-size: 34px;
     line-height: 1.2;
-    font-variant-numeric: tabular-nums;
     font-weight: 700;
   }
 

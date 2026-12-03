@@ -3,9 +3,7 @@
     <layout-menu></layout-menu>
     <el-container class="layout-view-container flex-1 flex flex-col">
       <layout-header></layout-header>
-      <!-- 历史记录 -->
-      <!-- <layout-history></layout-history> -->
-      <el-main class="layout-main-container flex-1 p-1.5">
+      <el-main class="layout-main-container flex-1">
         <!-- https://element-plus.org/zh-CN/guide/i18n.html -->
         <el-config-provider :locale="locale">
           <router-view v-if="!props.content" v-slot="{ Component }">
@@ -27,7 +25,6 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSystemInfoStore } from '@store'
 import LayoutHeader from './header/index.vue'
-import LayoutHistory from './history/index.vue'
 import LayoutMenu from './menu/index.vue'
 import { useOrderNotifications } from '@/composables/useOrderNotifications'
 // import zhCn from 'element-plus/lib/locale/lang/zh-cn'
@@ -62,50 +59,12 @@ const props = defineProps({
     overflow: hidden;
 
     .layout-main-container {
-      background-color: var(--el-bg-color-page);
+      background-color: var(--app-bg-canvas);
+      padding: 20px 24px;
+      overflow-y: auto;
       transition: all 0.3s ease;
       position: relative;
       z-index: 1;
-
-      &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 1px;
-        background: linear-gradient(
-          to right,
-          transparent,
-          var(--el-border-color-lighter),
-          transparent
-        );
-        z-index: 2;
-      }
-
-      :deep(.el-main) {
-        background-color: var(--el-bg-color-page);
-        padding: 16px;
-        border-radius: 4px;
-        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.03);
-      }
-    }
-  }
-}
-
-// 浅色主题特定样式
-:root:not(.dark) {
-  .layout-container {
-    .layout-view-container {
-      background-color: #f5f7fa;
-
-      .layout-main-container {
-        background-color: #f5f7fa;
-
-        :deep(.el-main) {
-          background-color: #ffffff;
-        }
-      }
     }
   }
 }

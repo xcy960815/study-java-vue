@@ -1,9 +1,10 @@
 <template>
   <el-aside id="sidebarContainer" class="layout-side-container">
-    <h4 class="layout-side-title">{{ viteAppTitle }}</h4>
+    <h4 class="layout-side-title" :class="{ 'is-collapse': isCollapse }">
+      <span class="layout-side-title__badge">{{ titleMark }}</span>
+      <span v-show="!isCollapse" class="layout-side-title__text">{{ viteAppTitle }}</span>
+    </h4>
     <div class="layout-side-view">
-      <!-- text-color="#fff" -->
-      <!-- active-text-color="#fff" -->
       <el-menu
         class="layout-menu-view"
         :collapse="isCollapse"
@@ -23,6 +24,12 @@ import MenuItem from './menu-item.vue'
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 const viteAppTitle = import.meta.env.VITE_APP_TITLE
+const titleMark = viteAppTitle
+  .split(/[-_\s]+/)
+  .filter((part) => part.length > 0)
+  .map((part) => part[0].toUpperCase())
+  .join('')
+  .slice(0, 3)
 const route = useRoute()
 const router = useRouter()
 
@@ -94,7 +101,7 @@ const menuData = computed(() => {
  * 初始化左侧菜单宽度
  */
 const initLayoutSideContainerWidth = () => {
-  const history_width = localStorage.getItem(CSS_VARIABLES.LAYOUT_SIDE_CONTAINER_WIDTH) || '300px'
+  const history_width = localStorage.getItem(CSS_VARIABLES.LAYOUT_SIDE_CONTAINER_WIDTH) || '240px'
   if (!isCollapse.value) {
     setStyleProperty(CSS_VARIABLES.LAYOUT_SIDE_CONTAINER_WIDTH, history_width)
   } else {
@@ -145,61 +152,75 @@ onMounted(() => {
 <style lang="less" scoped>
 .layout-side-container {
   transition: width 0.3s;
-  width: var(--layout-side-container-width);
+  width: var(--layout-side-container-width, 240px);
   height: 100%;
-  background-color: var(--el-bg-color);
-  border-right: 1px solid var(--el-border-color-light);
+  background-color: var(--app-bg-surface);
+  border-right: 1px solid var(--app-border);
 
   .layout-side-title {
-    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 16px;
+    margin: 0;
     font-weight: 600;
-    font-size: 16px;
-    font-family:
-      Avenir,
-      Helvetica Neue,
-      Arial,
-      Helvetica,
-      sans-serif;
-    text-align: center;
-    line-height: 50px;
-    color: var(--el-text-color-primary);
-    background-color: var(--el-bg-color);
-    border-bottom: 1px solid var(--el-border-color-light);
+    font-size: 15px;
+    color: var(--app-text-primary);
+    background-color: var(--app-bg-surface);
+    border-bottom: 1px solid var(--app-border-subtle);
+
+    &.is-collapse {
+      justify-content: center;
+      padding: 0;
+    }
+
+    &__badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: var(--app-radius-md);
+      background-color: var(--app-primary);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    &__text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   .layout-side-view {
     display: flex;
-    height: calc(100% - 50px);
-    background-color: var(--el-bg-color);
+    height: calc(100% - 56px);
+    background-color: var(--app-bg-surface);
     transition: width 0.3s;
     position: relative;
     width: 100%;
 
     .drap-meuline {
-      width: 4px;
+      width: 3px;
       height: 100%;
-      background-color: var(--el-border-color-lighter);
+      background-color: transparent;
       cursor: e-resize;
       position: absolute;
       right: 0;
       z-index: 99;
-      transition: all 0.3s ease;
-      opacity: 0.6;
+      transition: background-color 0.2s ease;
 
       &:hover {
-        background-color: var(--el-color-primary);
-        opacity: 1;
-        width: 6px;
-        box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+        background-color: var(--app-primary);
       }
     }
 
-    .el-menu--horizontal {
-      --el-menu-horizontal-height: 100px;
-    }
-
     .layout-menu-view {
-      background-color: var(--el-bg-color);
+      background-color: var(--app-bg-surface);
       width: 100%;
       border: 0 !important;
 
@@ -209,13 +230,29 @@ onMounted(() => {
 
       :deep(.el-menu-item),
       :deep(.el-sub-menu__title) {
+        margin: 2px 8px;
+        height: 38px;
+        line-height: 38px;
+        padding: 0 8px;
+        border-radius: 8px;
+        color: var(--app-text-secondary);
+
         &:hover {
-          background-color: var(--el-color-primary-light-9);
+          background-color: var(--app-bg-hover);
+          color: var(--app-text-primary);
         }
 
         &.is-active {
-          background-color: var(--el-color-primary-light-8);
-          color: var(--el-color-primary);
+          background-color: var(--app-primary-soft);
+          color: var(--app-primary);
+          font-weight: 500;
+        }
+      }
+
+      &.el-menu--collapse {
+        :deep(.el-menu-item),
+        :deep(.el-sub-menu__title) {
+          padding: 0 8px;
         }
       }
     }

@@ -1,8 +1,13 @@
 <template>
-  <el-popover placement="bottom-end" :width="360" trigger="click" popper-class="notification-popover">
+  <el-popover
+    placement="bottom-end"
+    :width="360"
+    trigger="click"
+    popper-class="notification-popover"
+  >
     <template #reference>
       <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99">
-        <el-button class="bell-btn" :icon="Bell" circle />
+        <el-button class="bell-btn" :icon="Bell" />
       </el-badge>
     </template>
 
@@ -10,10 +15,22 @@
       <div class="notification-panel__header">
         <span class="notification-panel__title">通知（{{ unreadCount }} 条未读）</span>
         <div class="notification-panel__actions">
-          <el-button link type="primary" size="small" :disabled="unreadCount === 0" @click="handleMarkAllRead">
+          <el-button
+            link
+            type="primary"
+            size="small"
+            :disabled="unreadCount === 0"
+            @click="handleMarkAllRead"
+          >
             全部已读
           </el-button>
-          <el-button link type="danger" size="small" :disabled="notifications.length === 0" @click="handleClear">
+          <el-button
+            link
+            type="danger"
+            size="small"
+            :disabled="notifications.length === 0"
+            @click="handleClear"
+          >
             清空
           </el-button>
         </div>
@@ -77,19 +94,23 @@ const handleClear = async () => {
 
 <style lang="less" scoped>
 .bell-btn {
-  padding: 8px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
   border: none;
+  border-radius: 8px;
   background: transparent;
-  color: var(--el-text-color-regular);
-  transition: all 0.3s ease;
+  color: var(--app-text-secondary);
+  transition: all 0.2s ease;
 
   &:hover {
-    color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+    color: var(--app-text-primary);
+    background-color: var(--app-bg-hover);
   }
 
   :deep(.el-icon) {
-    font-size: 18px;
+    font-size: 16px;
   }
 }
 
@@ -99,37 +120,37 @@ const handleClear = async () => {
     align-items: center;
     justify-content: space-between;
     padding-bottom: 8px;
-    border-bottom: 1px solid var(--el-border-color-lighter);
+    border-bottom: 1px solid var(--app-border-subtle);
   }
 
   .notification-panel__title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--el-text-color-primary);
+    color: var(--app-text-primary);
   }
 
   .notification-list {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 8px 0 0;
     max-height: 360px;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 
     .notification-list__item {
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      padding: 10px 4px;
-      border-bottom: 1px solid var(--el-border-color-lighter);
+      padding: 10px 8px;
+      border: 1px solid var(--app-border-subtle);
+      border-radius: 8px;
       cursor: pointer;
       transition: background-color 0.2s;
 
       &:hover {
-        background-color: var(--el-color-primary-light-9);
-      }
-
-      &:last-child {
-        border-bottom: none;
+        background-color: var(--app-bg-hover);
       }
 
       .notification-list__dot {
@@ -153,13 +174,13 @@ const handleClear = async () => {
           margin: 0;
           font-size: 14px;
           font-weight: 600;
-          color: var(--el-text-color-primary);
+          color: var(--app-text-primary);
         }
 
         .notification-list__content {
           margin: 4px 0;
           font-size: 13px;
-          color: var(--el-text-color-regular);
+          color: var(--app-text-secondary);
           overflow: hidden;
           text-overflow: ellipsis;
           display: -webkit-box;
@@ -170,10 +191,18 @@ const handleClear = async () => {
         .notification-list__time {
           margin: 0;
           font-size: 12px;
-          color: var(--el-text-color-secondary);
+          color: var(--app-text-muted);
         }
       }
     }
   }
+}
+</style>
+
+<style lang="less">
+.notification-popover.el-popper {
+  border-radius: var(--app-radius-lg);
+  border: 1px solid var(--app-border);
+  overflow: hidden;
 }
 </style>

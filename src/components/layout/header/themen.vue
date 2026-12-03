@@ -1,89 +1,65 @@
 <template>
   <div class="theme-switch-container">
-    <!-- 全屏切换 -->
     <el-tooltip :content="fullscreen ? '退出全屏' : '全屏'" placement="bottom">
       <el-button
         class="theme-btn"
         :icon="FullScreen"
-        circle
         :aria-label="fullscreen ? '退出全屏' : '全屏'"
         @click="toggleFullscreen()"
+      />
+    </el-tooltip>
+    <el-tooltip :content="isDark ? '切换到亮色' : '切换到暗色'" placement="bottom">
+      <el-button
+        class="theme-btn"
+        :icon="isDark ? Sunny : Moon"
+        :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
+        @click="setMode(isDark ? 'light' : 'dark')"
+      />
+    </el-tooltip>
+    <el-tooltip content="个性化设置" placement="bottom">
+      <el-button
+        class="theme-btn"
+        :icon="Brush"
+        aria-label="个性化设置"
+        @click="drawerVisible = true"
       />
     </el-tooltip>
   </div>
 </template>
 
 <script lang="ts" setup>
-/**
- * 头部快捷按钮组：全屏切换。
- * 亮暗模式与主题色彩的编辑入口在用户下拉菜单的「个性化设置」抽屉中。
- */
 import { useFullscreen } from '@/composables/useFullscreen'
-import { FullScreen } from '@element-plus/icons-vue'
+import { useSystemTheme } from '@/utils/system-style'
+import { Brush, FullScreen, Moon, Sunny } from '@element-plus/icons-vue'
 
 const { fullscreen, toggleFullscreen } = useFullscreen()
+const { isDark, setMode, drawerVisible } = useSystemTheme()
 </script>
 
 <style lang="less" scoped>
 .theme-switch-container {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 
   .theme-btn {
-    padding: 8px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0;
     border: none;
+    border-radius: 8px;
     background: transparent;
-    color: var(--el-text-color-regular);
-    transition: all 0.3s ease;
+    color: var(--app-text-secondary);
+    transition: all 0.2s ease;
 
     &:hover {
-      color: var(--el-color-primary);
-      background-color: var(--el-color-primary-light-9);
+      color: var(--app-text-primary);
+      background-color: var(--app-bg-hover);
     }
 
     :deep(.el-icon) {
-      font-size: 18px;
-    }
-  }
-}
-</style>
-
-<style lang="less">
-/* 菜单在暗/亮主题下的着色规则（沿用旧版 themen 样式，保证菜单观感不变） */
-:root.dark {
-  .layout-menu-view {
-    .el-menu-item,
-    .el-sub-menu__title {
-      &:hover {
-        background-color: rgba(64, 158, 255, 0.12) !important; // 主色+透明度
-        color: var(--el-color-primary) !important;
-      }
-      &.is-active {
-        background-color: rgba(64, 158, 255, 0.18) !important;
-        color: var(--el-color-primary) !important;
-      }
-    }
-  }
-}
-
-:root:not(.dark) {
-  .layout-menu-view {
-    background-color: var(--el-bg-color) !important;
-
-    .el-menu-item,
-    .el-sub-menu__title {
-      background-color: var(--el-bg-color) !important;
-      color: var(--el-text-color-regular) !important;
-
-      &:hover {
-        background-color: var(--el-color-primary-light-9) !important;
-        color: var(--el-color-primary) !important;
-      }
-      &.is-active {
-        background-color: rgba(64, 158, 255, 0.12) !important;
-        color: var(--el-color-primary) !important;
-      }
+      font-size: 16px;
     }
   }
 }

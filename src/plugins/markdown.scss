@@ -1,20 +1,18 @@
-
-
 .markdown-code-wrapper {
   @apply flex flex-col relative whitespace-normal bg-[#0d1117] leading-24 rounded-lg my-[12px] mx-0 overflow-hidden;
 
   .markdown-code-header {
-    @apply flex justify-between items-center bg-[#50505A] border-b border-[rgba(60,60,67,0.1)];
+    @apply flex justify-between items-center;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
   }
 
   .markdown-code-copy {
     @apply flex items-center justify-center border-none bg-transparent cursor-pointer opacity-100 z-10 py-[8px] px-[14px] transition-all duration-300 rounded-sm;
     @apply text-white;
 
-
     .markdown-copy-icon {
       @apply pointer-events-none mr-4 text-base;
-      content: "abc"; // 适用于 FontAwesome 或类似 icon font
     }
 
     .markdown-copy-text {
@@ -30,10 +28,6 @@
     }
 
     &.copied {
-      .markdown-copy-icon {
-        content: "\f00c"; // 适用于 FontAwesome 复制成功状态
-      }
-
       .markdown-copy-text {
         &.default {
           display: none;
@@ -51,8 +45,7 @@
     @apply text-white;
   }
 
-  pre,
-  li {
+  pre {
     code {
       @apply bg-[#0d1117] whitespace-pre py-[15px] px-0;
     }

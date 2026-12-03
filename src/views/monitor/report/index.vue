@@ -1,53 +1,31 @@
 <template>
-  <div class="monitor-report-page p-6">
-    <h2 class="text-2xl font-bold mb-6">经营报表 (昨日数据)</h2>
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">经营报表</h1>
+        <p class="page-header__desc">昨日核心订单与销售汇总数据</p>
+      </div>
+      <el-button @click="fetchDailyReportData">刷新</el-button>
+    </header>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- 订单总数卡片 -->
-      <div class="bg-white rounded-lg shadow p-6 flex items-center">
-        <div class="p-4 rounded-full bg-blue-100 text-blue-600 mr-4">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-8 w-8"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-            />
-          </svg>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="kpi-card surface-card">
+        <div class="kpi-card__icon">
+          <el-icon :size="22"><Tickets /></el-icon>
         </div>
         <div>
-          <p class="text-gray-500 text-sm">昨日订单总数</p>
-          <p class="text-3xl font-bold text-gray-800">{{ dailyReportData.totalOrders }}</p>
+          <p class="kpi-card__label">昨日订单总数</p>
+          <p class="kpi-card__value tabular-nums">{{ dailyReportData.totalOrders }}</p>
         </div>
       </div>
 
-      <!-- 销售总额卡片 -->
-      <div class="bg-white rounded-lg shadow p-6 flex items-center">
-        <div class="p-4 rounded-full bg-green-100 text-green-600 mr-4">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-8 w-8"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
+      <div class="kpi-card surface-card">
+        <div class="kpi-card__icon">
+          <el-icon :size="22"><Coin /></el-icon>
         </div>
         <div>
-          <p class="text-gray-500 text-sm">昨日销售总额</p>
-          <p class="text-3xl font-bold text-gray-800">¥ {{ dailyReportData.totalRevenue }}</p>
+          <p class="kpi-card__label">昨日销售总额</p>
+          <p class="kpi-card__value tabular-nums">¥ {{ dailyReportData.totalRevenue }}</p>
         </div>
       </div>
     </div>
@@ -56,6 +34,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { Tickets, Coin } from '@element-plus/icons-vue'
 import { getDailyReportData } from '@/apis/report'
 
 const dailyReportData = ref<DailyReportVo>({
@@ -78,3 +57,36 @@ onMounted(() => {
   fetchDailyReportData()
 })
 </script>
+
+<style lang="less" scoped>
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.kpi-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.kpi-card__label {
+  margin: 0;
+  font-size: 13px;
+  color: var(--app-text-secondary);
+}
+
+.kpi-card__value {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--app-text-primary);
+}
+</style>

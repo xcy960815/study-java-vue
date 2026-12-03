@@ -1,5 +1,11 @@
 <template>
-  <el-drawer v-model="drawerVisible" title="个性化设置" size="360px" append-to-body>
+  <el-drawer
+    v-model="drawerVisible"
+    class="personalization-drawer"
+    title="个性化设置"
+    size="360px"
+    append-to-body
+  >
     <div class="theme-drawer">
       <!-- 外观主题 -->
       <section class="theme-drawer__section">
@@ -76,7 +82,7 @@
       </section>
 
       <div class="theme-drawer__footnote">
-        偏好保存在本地浏览器 system-theme-color 键，仅对当前设备生效。
+        外观偏好仅保存在当前浏览器本地。
       </div>
     </div>
   </el-drawer>
@@ -137,7 +143,7 @@ function isHalfMatched(color: PresetThemeColor): boolean {
   gap: 24px;
 
   &__section {
-    border-top: 1px solid var(--el-border-color-light);
+    border-top: 1px solid var(--app-border);
     padding-top: 24px;
 
     &:first-child {
@@ -176,8 +182,8 @@ function isHalfMatched(color: PresetThemeColor): boolean {
     align-items: flex-start;
     gap: 7px;
     padding: 8px;
-    border: 1px solid var(--el-border-color-light);
-    border-radius: 8px;
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-md);
     background: transparent;
     color: var(--el-text-color-primary);
     font-size: 13px;
@@ -219,8 +225,8 @@ function isHalfMatched(color: PresetThemeColor): boolean {
     min-width: 0;
     min-height: 64px;
     padding: 8px 5px;
-    border: 1px solid var(--el-border-color-light);
-    border-radius: 7px;
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-sm);
     background: transparent;
     color: var(--el-text-color-primary);
     font-size: 12px;
@@ -285,8 +291,8 @@ function isHalfMatched(color: PresetThemeColor): boolean {
     align-items: center;
     justify-content: space-between;
     padding: 8px 12px;
-    border: 1px dashed var(--el-border-color-light);
-    border-radius: 7px;
+    border: 1px dashed var(--app-border);
+    border-radius: var(--app-radius-sm);
   }
 
   &__custom-label {
@@ -302,12 +308,12 @@ function isHalfMatched(color: PresetThemeColor): boolean {
 
   &__custom-value {
     color: var(--el-text-color-secondary);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--app-font-mono);
     font-size: 12px;
   }
 
   &__footnote {
-    border-top: 1px solid var(--el-border-color-light);
+    border-top: 1px solid var(--app-border);
     padding-top: 12px;
     color: var(--el-text-color-secondary);
     font-size: 12px;
@@ -321,8 +327,8 @@ function isHalfMatched(color: PresetThemeColor): boolean {
   width: 100%;
   height: 56px;
   overflow: hidden;
-  border: 1px solid #dcdfe6;
-  border-radius: 5px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
   background: #f4f6f8;
 
   &--dark {
@@ -387,5 +393,19 @@ function isHalfMatched(color: PresetThemeColor): boolean {
     color: var(--el-text-color-secondary);
     font-size: 11px;
   }
+}
+</style>
+
+<style lang="less">
+.personalization-drawer.el-drawer,
+.personalization-drawer .el-drawer {
+  border-radius: var(--app-radius-lg) 0 0 var(--app-radius-lg);
+  overflow: hidden;
+}
+
+.personalization-drawer .el-drawer__header,
+.el-drawer.personalization-drawer .el-drawer__header {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--app-border);
 }
 </style>

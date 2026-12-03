@@ -1,35 +1,32 @@
 <template>
-  <!-- 问题输入框 & 发送按钮 -->
-  <div
-    class="chat-input-container flex flex-col gap-4 p-6 bg-white dark:bg-slate-800 rounded-xl shadow-lg"
-  >
+  <div class="chat-input-container flex flex-col gap-4">
     <div class="flex-1 question-wrapper">
       <el-input
         v-model="question"
         :autosize="{ minRows: 4, maxRows: 8 }"
-        class="w-full h-full text-sm rounded-xl"
+        class="w-full h-full text-sm"
         type="textarea"
         :maxlength="2000"
         show-word-limit
         :placeholder="placeholder"
-        @keydown.enter.prevent="(e: Event) => handleEnterKey(e as KeyboardEvent)"
+        @keydown.enter.prevent="handleEnterKey"
       />
     </div>
 
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
-        <span class="flex items-center gap-1">
-          <i class="i-carbon:code text-base"></i>
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2 text-xs" style="color: var(--app-text-muted)">
+        <span class="hidden md:flex items-center gap-1">
+          <code-icon theme="outline" :size="14" fill="currentColor" />
           <span>支持代码高亮</span>
         </span>
-        <span class="mx-2">|</span>
-        <span class="flex items-center gap-1">
-          <i class="i-carbon:information text-base"></i>
+        <span class="hidden md:inline mx-2">|</span>
+        <span class="hidden md:flex items-center gap-1">
+          <info theme="outline" :size="14" fill="currentColor" />
           <span>支持 Markdown 格式</span>
         </span>
-        <span class="mx-2">|</span>
+        <span class="hidden md:inline mx-2">|</span>
         <span class="flex items-center gap-1">
-          <i class="i-carbon:keyboard text-base"></i>
+          <keyboard theme="outline" :size="14" fill="currentColor" />
           <span>按 Enter 发送，Shift + Enter 换行</span>
         </span>
       </div>
@@ -41,7 +38,7 @@
           type="primary"
           class="submit-question-button rounded-xl px-6 py-2.5"
         >
-          <send theme="filled" :size="buttonnConfig.size" fill="#fff" class="mr-1.5" />
+          <send theme="filled" :size="18" fill="currentColor" class="mr-1.5" />
           <span class="text-sm font-medium">发送</span>
         </el-button>
         <el-button
@@ -49,7 +46,7 @@
           v-if="hasCancelConversationButton(conversation)"
           class="cancel-button rounded-xl px-6 py-2.5"
         >
-          <close-one :size="buttonnConfig.size" :fill="buttonnConfig.fill" class="mr-1.5" />
+          <close-one theme="filled" :size="18" fill="currentColor" class="mr-1.5" />
           <span class="text-sm font-medium">取消</span>
         </el-button>
       </div>
@@ -58,9 +55,8 @@
 </template>
 
 <script lang="ts" setup>
-import { Send, CloseOne } from '@icon-park/vue-next'
+import { Code as CodeIcon, Info, Keyboard, Send, CloseOne } from '@icon-park/vue-next'
 import { ref, computed, watch, type PropType } from 'vue'
-import { type Theme } from '@icon-park/vue-next/lib/runtime'
 import { UAParser } from 'ua-parser-js'
 import { useMagicKeys, useActiveElement } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
@@ -69,12 +65,6 @@ const parser = new UAParser()
 const magicKeys = useMagicKeys()
 const enterCommand = magicKeys['Meta+Enter']
 const enterCtrl = magicKeys['Ctrl+Enter']
-
-interface ButtonnConfig {
-  size: number
-  fill: string
-  theme: Theme
-}
 
 const props = defineProps({
   conversation: {
@@ -108,15 +98,6 @@ const hasCancelConversationButton = computed(
     }
 )
 
-/**
- * 按钮配置
- */
-const buttonnConfig: ButtonnConfig = {
-  size: 18,
-  fill: '#666',
-  theme: 'filled',
-}
-
 const emits = defineEmits<{
   (event: 'send', question: string): void
   (event: 'cancel-conversation'): void
@@ -135,8 +116,8 @@ const buttonDisabled = computed(() => {
 /**
  * 处理回车键
  */
-const handleEnterKey = (event: KeyboardEvent) => {
-  if (event.shiftKey) return // 允许 Shift + Enter 换行
+const handleEnterKey = (event: Event) => {
+  if ('shiftKey' in event && event.shiftKey) return
   if (buttonDisabled.value) return
   handleSubmit()
 }
@@ -152,7 +133,7 @@ const handleSubmit = () => {
     return
   }
   emits('send', trimmedQuestion)
-  question.value = '' // 清空输入框
+  question.value = ''
 }
 
 /**
@@ -174,7 +155,6 @@ const isMacos = computed(() => {
 const activeElement = useActiveElement()
 const notUsingInput = computed(() => activeElement.value?.tagName !== 'INPUT')
 
-// 监听 MacOS 快捷键
 watch(
   () => enterCommand.value,
   () => {
@@ -186,7 +166,6 @@ watch(
   { deep: true }
 )
 
-// 监听 Windows/Linux 快捷键
 watch(
   () => enterCtrl.value,
   () => {
@@ -201,93 +180,51 @@ watch(
 
 <style lang="scss" scoped>
 .chat-input-container {
-  @apply border border-slate-200 dark:border-slate-700;
-  @apply transition-all duration-300;
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 2px 16px 0 rgba(30, 58, 138, 0.04);
+  background: var(--app-bg-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.2s;
+
   &:focus-within {
-    @apply border-blue-500 dark:border-blue-400;
-    box-shadow: 0 4px 24px 0 rgba(59, 130, 246, 0.08);
+    border-color: var(--app-primary);
   }
 }
 
 .question-wrapper {
   :deep(.el-textarea__inner) {
-    /* 强力覆盖 Element Plus 默认样式 */
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     outline: none !important;
     resize: none !important;
-    color: #334155 !important;
+    color: var(--app-text-primary) !important;
     font-size: 1rem !important;
-    border-radius: 0.75rem !important;
-    padding: 1.25rem 1rem !important;
+    padding: 0 !important;
     min-height: 96px !important;
-    transition:
-      background 0.3s,
-      color 0.3s;
 
-    &:hover,
-    &:focus {
-      background: #f1f5f9 !important;
-      color: #1e293b !important;
-    }
     &::placeholder {
-      color: #94a3b8 !important;
-      opacity: 1;
-      font-size: 1rem;
+      color: var(--app-text-muted) !important;
     }
   }
+
   :deep(.el-input__count) {
     background: transparent !important;
-    color: #cbd5e1 !important;
-    font-size: 0.85rem !important;
-    right: 1.5rem !important;
-    bottom: 1rem !important;
+    color: var(--app-text-muted) !important;
   }
 }
 
 .submit-question-button {
-  @apply bg-gradient-to-r from-blue-500 to-blue-600;
-  @apply hover:from-blue-600 hover:to-blue-700;
-  @apply dark:from-blue-600 dark:to-blue-700;
-  @apply dark:hover:from-blue-700 dark:hover:to-blue-800;
-  @apply border-0 transition-all duration-300;
-  @apply flex items-center justify-center;
-  @apply shadow-sm shadow-blue-500/20;
-  border-radius: 0.75rem;
-  padding: 0.625rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 500;
-  &:hover {
-    @apply shadow-md shadow-blue-500/30;
-    transform: translateY(-2px);
-  }
-  &:disabled {
-    @apply from-slate-300 to-slate-400;
-    @apply dark:from-slate-600 dark:to-slate-700;
-    cursor: not-allowed;
-    box-shadow: none;
-    transform: none;
-  }
+  background: var(--app-primary);
+  border: none;
 }
 
 .cancel-button {
-  @apply bg-slate-100 hover:bg-slate-200;
-  @apply dark:bg-slate-700 dark:hover:bg-slate-600;
-  @apply border-0 transition-all duration-300;
-  @apply flex items-center justify-center;
-  @apply text-slate-600 dark:text-slate-300;
-  @apply shadow-sm shadow-slate-200/20;
-  border-radius: 0.75rem;
-  padding: 0.625rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 500;
-  &:hover {
-    @apply shadow-md shadow-slate-300/30;
-    transform: translateY(-2px);
-  }
+  --el-button-bg-color: var(--app-bg-subtle);
+  --el-button-text-color: var(--app-text-primary);
+  --el-button-border-color: var(--app-border);
+  --el-button-hover-bg-color: var(--app-bg-hover);
+  --el-button-hover-text-color: var(--app-text-primary);
+  --el-button-hover-border-color: var(--app-border);
 }
 </style>

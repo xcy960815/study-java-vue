@@ -1,10 +1,14 @@
 <template>
-  <div class="vt-page p-6 space-y-4">
-    <!-- 说明区 -->
-    <div class="vt-card p-5">
-      <h3 class="text-lg font-semibold m-0">虚拟线程吞吐基准（Java 21 LTS）</h3>
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">虚拟线程基准测试</h1>
+        <p class="page-header__desc">Java 21 平台线程池与虚拟线程阻塞负载吞吐对比</p>
+      </div>
+    </header>
+
+    <div class="surface-card">
       <el-alert
-        class="mt-3"
         type="info"
         show-icon
         :closable="false"
@@ -12,8 +16,7 @@
       />
     </div>
 
-    <!-- 参数区 -->
-    <div class="vt-card p-5">
+    <div class="surface-card">
       <el-form inline>
         <el-form-item label="任务总数">
           <el-input-number v-model="form.taskCount" :min="50" :max="3000" :step="100" />
@@ -42,12 +45,12 @@
       </el-form>
     </div>
 
-    <!-- 结果区 -->
-    <div v-if="result" class="vt-card p-5">
-      <p class="text-sm text-gray-500 mt-0">
-        Java {{ result.javaVersion }} · 任务 {{ result.taskCount }} × {{ result.sleepMillis }}ms 阻塞 · 全引擎总耗时 {{ result.totalElapsedMillis }} ms
+    <div v-if="result" class="surface-card">
+      <p class="vt-secondary text-sm mt-0 mb-3">
+        Java {{ result.javaVersion }} · 任务 {{ result.taskCount }} × {{ result.sleepMillis }}ms
+        阻塞 · 全引擎总耗时 {{ result.totalElapsedMillis }} ms
       </p>
-      <el-table :data="engineRows" border>
+      <el-table :data="engineRows">
         <el-table-column label="引擎" min-width="180">
           <template #default="{ row }">
             <span class="font-medium">{{ row.label }}</span>
@@ -56,7 +59,11 @@
         </el-table-column>
         <el-table-column label="并发力度" align="center" min-width="140">
           <template #default="{ row }">
-            {{ row.threadType === 'VIRTUAL' ? `每任务一线程（≈${row.workerCount}）` : `${row.workerCount} 个线程` }}
+            {{
+              row.threadType === 'VIRTUAL'
+                ? `每任务一线程（≈${row.workerCount}）`
+                : `${row.workerCount} 个线程`
+            }}
           </template>
         </el-table-column>
         <el-table-column prop="wallMillis" label="总耗时 (ms)" align="center" min-width="110" />
@@ -77,7 +84,7 @@
               content="JVM 平台线程峰值（载体线程语义），虚拟线程阻塞时不占用平台线程"
               placement="top"
             >
-              <span class="text-gray-500">{{ row.peakPlatformThreads }}</span>
+              <span class="vt-secondary">{{ row.peakPlatformThreads }}</span>
             </el-tooltip>
           </template>
         </el-table-column>
@@ -152,11 +159,7 @@ const runBenchmark = async () => {
 </script>
 
 <style lang="less" scoped>
-.vt-page {
-  .vt-card {
-    background: var(--el-bg-color);
-    border-radius: 8px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.03);
-  }
+.vt-secondary {
+  color: var(--app-text-secondary);
 }
 </style>

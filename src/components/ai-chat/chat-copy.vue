@@ -1,59 +1,44 @@
 <template>
-  <div class="flex items-center cursor-pointer" @click="copyToClipboard()">
+  <button type="button" class="chat-copy" @click="copyToClipboard()">
     <copy
       v-show="buttonnStatu === 'copy'"
-      :theme="buttonnConfig.theme"
-      :size="buttonnConfig.size"
-      :fill="buttonnConfig.fill"
+      theme="outline"
+      :size="14"
+      fill="currentColor"
     />
     <loading
       class="rotate"
       v-show="buttonnStatu === 'loading'"
-      :theme="buttonnConfig.theme"
-      :size="buttonnConfig.size"
-      :fill="buttonnConfig.fill"
+      theme="outline"
+      :size="14"
+      fill="currentColor"
     />
     <check-one
       v-show="buttonnStatu === 'success'"
-      :theme="buttonnConfig.theme"
-      :size="buttonnConfig.size"
-      :fill="buttonnConfig.fill"
+      theme="outline"
+      :size="14"
+      fill="currentColor"
     />
     <close-one
       v-show="buttonnStatu === 'error'"
-      :theme="buttonnConfig.theme"
-      :size="buttonnConfig.size"
-      :fill="buttonnConfig.fill"
+      theme="outline"
+      :size="14"
+      fill="currentColor"
     />
-    <span class="text-xs ml-0.5 text-gray-500 leading-none">{{ buttonnStatusTips[buttonnStatu] }}</span>
-  </div>
+    <span class="chat-copy__tip">{{ buttonnStatusTips[buttonnStatu] }}</span>
+  </button>
 </template>
 <script setup lang="ts">
 import { Copy, Loading, CheckOne, CloseOne } from '@icon-park/vue-next'
-import type { Theme } from '@icon-park/vue-next/lib/runtime'
 import { ref } from 'vue'
 
 const porps = defineProps<{ content: string }>()
-
-interface ButtonnConfig {
-  size: number
-  fill: string
-  theme: Theme
-}
-/**
- * 按钮配置
- */
-const buttonnConfig: ButtonnConfig = {
-  size: 14,
-  fill: '#999',
-  theme: 'outline'
-}
 
 const buttonnStatusTips = {
   copy: '复制全文',
   loading: '',
   success: '已复制到剪贴板！',
-  error: '复制失败！'
+  error: '复制失败！',
 }
 
 /**
@@ -84,6 +69,26 @@ const copyToClipboard = (content: string = porps.content) => {
   100% {
     transform: rotate(360deg);
   }
+}
+
+.chat-copy {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--app-text-muted);
+
+  &:hover {
+    color: var(--app-text-primary);
+  }
+}
+
+.chat-copy__tip {
+  font-size: 12px;
+  margin-left: 2px;
+  line-height: 1;
 }
 
 .rotate {

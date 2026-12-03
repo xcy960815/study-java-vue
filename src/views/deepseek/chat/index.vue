@@ -1,7 +1,11 @@
 <template>
-  <div class="deepseek-chat">
-    <div class="chat-main-card">
+  <div class="page-shell">
+    <div class="chat-shell surface-card">
+      <div class="chat-model-bar">
+        {{ model || '请从模型列表选择要对话的模型' }}
+      </div>
       <ai-chat
+        class="flex-1 min-h-0"
         :role-alias="roleAlias"
         @completions="sendMessage"
         @cancel-conversation="cancelConversation"
@@ -26,7 +30,8 @@ defineOptions({
 
 const route = useRoute()
 
-const model = route.query.model as string
+const rawModel = route.query.model
+const model = typeof rawModel === 'string' ? rawModel : ''
 
 const { Completions } = useCompletions()
 const deepseekModel = new Completions({
@@ -60,28 +65,20 @@ const { conversationList, currentConversation, sendMessage, cancelConversation }
 )
 </script>
 <style lang="less" scoped>
-.deepseek-chat {
-  position: relative;
-  height: 100%;
-  width: 100%;
+.chat-shell {
+  height: calc(100vh - 104px);
+  min-height: 520px;
+  padding: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--el-bg-color);
+}
 
-  .chat-main-card {
-    flex: 1;
-    margin: 24px 24px 0 24px;
-    background: var(--el-bg-color);
-    border-radius: 10px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.04);
-    padding: 32px 32px 24px 32px;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-  }
-
-  .conversation-list {
-    flex: 1;
-  }
+.chat-model-bar {
+  flex-shrink: 0;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text-secondary);
+  font-size: 13px;
 }
 </style>

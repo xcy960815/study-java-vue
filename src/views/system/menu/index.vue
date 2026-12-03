@@ -1,13 +1,20 @@
 <template>
-  <div class="system-menu-container">
-    <el-form
-      class="search-form"
-      :model="queryFormData"
-      ref="queryFormRef"
-      label-width="auto"
-      inline
-      v-show="showSearch"
-    >
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">菜单管理</h1>
+        <p class="page-header__desc">维护路由、权限标识与菜单层级结构</p>
+      </div>
+    </header>
+
+    <div v-show="showSearch" class="filter-bar">
+      <el-form
+        class="search-form"
+        :model="queryFormData"
+        ref="queryFormRef"
+        label-width="auto"
+        inline
+      >
       <el-form-item label="菜单名称">
         <el-input v-model="queryFormData.menuName" placeholder="菜单名称" @change="fetchMenuList" />
       </el-form-item>
@@ -16,6 +23,7 @@
           v-model="queryFormData.menuType"
           style="width: 200px"
           placeholder="菜单类型"
+          clearable
           @change="fetchMenuList"
         >
           <el-option label="目录" :value="0" />
@@ -23,22 +31,18 @@
           <el-option label="按钮" :value="2" />
         </el-select>
       </el-form-item>
-    </el-form>
+      </el-form>
+    </div>
 
-    <Handle-ToolBar v-model:showSearch="showSearch" @queryTableData="fetchMenuList">
-      <el-button
-        v-hasPermi="['system:menu:add']"
-        size="small"
-        type="primary"
-        @click="handleClickAddMenu"
-        >新增菜单</el-button
-      >
-    </Handle-ToolBar>
+    <div class="table-card">
+      <Handle-ToolBar v-model:showSearch="showSearch" @queryTableData="fetchMenuList">
+        <el-button v-hasPermi="['system:menu:add']" type="primary" @click="handleClickAddMenu"
+          >新增菜单</el-button
+        >
+      </Handle-ToolBar>
 
-    <el-table
-      border
-      class="system-menu-table"
-      :data="menuListInfo.treeData"
+      <el-table
+        :data="menuListInfo.treeData"
       row-key="id"
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
       :style="{ width: '100%' }"
@@ -98,22 +102,23 @@
           >
         </template>
       </el-table-column>
-    </el-table>
+      </el-table>
 
-    <el-pagination
-      v-model:current-page="menuListInfo.pageNum"
-      v-model:page-size="menuListInfo.pageSize"
-      :page-sizes="[10, 20, 30, 40]"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="menuListInfo.total"
-      @size-change="handlePageSizeChange"
-      @current-change="handlePageNumChange"
-    />
+      <el-pagination
+        v-model:current-page="menuListInfo.pageNum"
+        v-model:page-size="menuListInfo.pageSize"
+        :page-sizes="[10, 20, 30, 40]"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="menuListInfo.total"
+        @size-change="handlePageSizeChange"
+        @current-change="handlePageNumChange"
+      />
+    </div>
 
     <el-dialog
-      class="system-menu-dialog"
       v-model="addOrEditMenuDialogVisible"
       :title="addOrEditMenuDialogTitle"
+      width="580px"
       :close-on-click-modal="false"
     >
       <el-form
@@ -392,7 +397,6 @@ const handleClickCreateSubMenu = (row: StudyJavaSysMenuVo) => {
   addOrEditMenuDialogVisible.value = true
   nextTick(() => {
     addOrEditMenuFormRef.value?.resetFields()
-    // Object.assign(addOrEditMenuFormData, row)
     addOrEditMenuFormData.id = null
     addOrEditMenuFormData.parentId = row.id
   })
@@ -450,103 +454,6 @@ const handleClickDeleteMenu = (row: StudyJavaSysMenuVo) => {
 
 onMounted(() => {
   fetchMenuList()
-  // getRoutes()
 })
 </script>
 
-<style lang="scss" scoped>
-.system-menu-container {
-  position: relative;
-  padding: 16px;
-  background-color: var(--el-bg-color);
-  min-height: 100%;
-  border-radius: 4px;
-
-  .search-form {
-    background-color: var(--el-bg-color-overlay);
-    padding: 16px;
-    border-radius: 4px;
-    margin-bottom: 16px;
-    border: 1px solid var(--el-border-color-light);
-
-    :deep(.el-form-item) {
-      margin-bottom: 16px;
-      margin-right: 16px;
-
-      &:last-child {
-        margin-right: 0;
-      }
-
-      .el-form-item__label {
-        color: var(--el-text-color-primary);
-      }
-
-      .el-input__wrapper {
-        background-color: var(--el-bg-color);
-      }
-    }
-  }
-
-  .system-menu-table {
-    margin-bottom: 16px;
-    background-color: var(--el-bg-color-overlay);
-    border-radius: 4px;
-    overflow: hidden;
-
-    :deep(.el-table__header) {
-      background-color: var(--el-bg-color-overlay);
-
-      th {
-        background-color: var(--el-bg-color-overlay);
-        color: var(--el-text-color-primary);
-        font-weight: 600;
-      }
-    }
-
-    :deep(.el-table__body) {
-      td {
-        background-color: var(--el-bg-color-overlay);
-        color: var(--el-text-color-regular);
-      }
-    }
-
-    :deep(.el-table--border) {
-      border-color: var(--el-border-color-light);
-    }
-
-    :deep(.el-table__cell) {
-      border-color: var(--el-border-color-light);
-    }
-  }
-}
-
-.system-menu-dialog {
-  :deep(.el-dialog__header) {
-    border-bottom: 1px solid var(--el-border-color-light);
-    padding: 16px 20px;
-    margin: 0;
-
-    .el-dialog__title {
-      color: var(--el-text-color-primary);
-      font-weight: 600;
-    }
-  }
-
-  :deep(.el-dialog__body) {
-    padding: 20px;
-  }
-
-  :deep(.el-dialog__footer) {
-    border-top: 1px solid var(--el-border-color-light);
-    padding: 16px 20px;
-  }
-
-  :deep(.el-form-item__label) {
-    color: var(--el-text-color-primary);
-  }
-
-  :deep(.el-input__wrapper) {
-    background-color: var(--el-bg-color);
-  }
-}
-</style>

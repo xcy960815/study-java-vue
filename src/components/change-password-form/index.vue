@@ -3,7 +3,7 @@
     ref="changePasswordFormRef"
     :model="changePasswordFormData"
     :rules="changePasswordFormRules"
-    label-width="auto"
+    label-position="top"
     class="change-password-form"
     status-icon
   >
@@ -77,7 +77,6 @@ const changePasswordFormRules: FormRules<ChangePasswordFormData> = {
       trigger: 'blur',
     },
     {
-      // 自定义验证
       validator: (_rule, value, callback) => {
         if (changePasswordFormData.originalPassword) {
           if (value === changePasswordFormData.originalPassword) {
@@ -115,9 +114,6 @@ const changePasswordFormRules: FormRules<ChangePasswordFormData> = {
   ],
 }
 
-/**
- * 确认修改密码
- */
 const handleConfirm = async () => {
   const valid = await changePasswordFormRef.value?.validate().catch(() => false)
   if (!valid) return

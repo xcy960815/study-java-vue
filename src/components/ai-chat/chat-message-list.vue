@@ -4,10 +4,11 @@
       <div
         v-for="conversation of conversationList"
         :key="conversation.messageId"
-        class="history-conversation group flex flex-col px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-lg mb-2 hover:shadow-md transition-shadow duration-200"
+        class="history-conversation group flex flex-col rounded-xl px-4 py-3.5 mb-3"
+        :class="conversation.role === 'user' ? 'is-user' : 'is-assistant'"
       >
         <div class="flex justify-between items-center mb-2">
-          <div class="font-bold text-slate-700 dark:text-slate-200">
+          <div class="history-conversation__role">
             {{ getRoleAlias(conversation.role) }}：
           </div>
           <chat-copy
@@ -18,7 +19,7 @@
         <div class="answer-wrapper flex-1">
           <chat-thinking v-if="conversation.thinking" />
           <div
-            class="prose-wrapper flex flex-col text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+            class="prose-wrapper flex flex-col text-sm leading-relaxed"
             v-html="renderContent(conversation.content)"
           ></div>
         </div>
@@ -67,102 +68,143 @@ const getRoleAlias = (role: AI.Role): string => {
 </script>
 
 <style lang="scss" scoped>
+.history-conversation {
+  &.is-user {
+    background: color-mix(in srgb, var(--app-primary) 7%, var(--app-bg-surface));
+    border: 1px solid var(--app-primary-border);
+  }
+
+  &.is-assistant {
+    background: var(--app-bg-subtle);
+    border: 1px solid var(--app-border-subtle);
+  }
+
+  &__role {
+    font-weight: 700;
+    color: var(--app-text-primary);
+  }
+}
+
 .prose-wrapper {
-  @apply max-w-none;
+  max-width: none;
+  color: var(--app-text-secondary);
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply font-bold text-slate-800 dark:text-slate-200 mb-4;
+  :deep(h1),
+  :deep(h2),
+  :deep(h3),
+  :deep(h4),
+  :deep(h5),
+  :deep(h6) {
+    font-weight: 700;
+    color: var(--app-text-primary);
+    margin-bottom: 1rem;
   }
 
-  h1 {
-    @apply text-2xl;
+  :deep(h1) {
+    font-size: 1.5rem;
   }
 
-  h2 {
-    @apply text-xl;
+  :deep(h2) {
+    font-size: 1.25rem;
   }
 
-  h3 {
-    @apply text-lg;
+  :deep(h3) {
+    font-size: 1.125rem;
   }
 
-  h4 {
-    @apply text-base;
+  :deep(h4) {
+    font-size: 1rem;
   }
 
-  h5 {
-    @apply text-sm;
+  :deep(h5) {
+    font-size: 0.875rem;
   }
 
-  h6 {
-    @apply text-xs;
+  :deep(h6) {
+    font-size: 0.75rem;
   }
 
-  ul,
-  ol {
-    @apply pl-6 space-y-1 my-4;
+  :deep(ul),
+  :deep(ol) {
+    padding-left: 1.5rem;
+    margin: 1rem 0;
   }
 
-  li {
-    @apply leading-7 list-disc;
-
-    > code {
-      @apply bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm;
-    }
+  :deep(ul li) {
+    line-height: 1.75;
+    list-style: disc;
   }
 
-  p {
-    @apply leading-7 my-4;
-
-    > code {
-      @apply bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm;
-    }
-
-    img {
-      @apply inline-block max-w-full my-2;
-    }
+  :deep(ol li) {
+    line-height: 1.75;
+    list-style: decimal;
   }
 
-  blockquote {
-    @apply pl-4 border-l-4 border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 my-4;
+  :deep(li > code),
+  :deep(p > code) {
+    background: var(--app-bg-surface);
+    padding: 0.125rem 0.375rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
   }
 
-  a {
-    @apply text-blue-600 dark:text-blue-400 font-medium underline;
+  :deep(p) {
+    line-height: 1.75;
+    margin: 1rem 0;
   }
 
-  table {
-    @apply w-full border-collapse my-4;
+  :deep(p img) {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0.5rem 0;
   }
 
-  th,
-  td {
-    @apply p-2 text-left border border-slate-300 dark:border-slate-600;
+  :deep(blockquote) {
+    padding-left: 1rem;
+    border-left: 4px solid var(--app-border);
+    background: var(--app-bg-subtle);
+    color: var(--app-text-secondary);
+    margin: 1rem 0;
   }
 
-  th {
-    @apply bg-slate-100 dark:bg-slate-800 font-bold;
+  :deep(a) {
+    color: var(--app-primary);
+    font-weight: 500;
+    text-decoration: underline;
   }
 
-  tr {
-    @apply hover:bg-slate-50 dark:hover:bg-slate-700/50;
+  :deep(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
   }
 
-  pre {
-    @apply bg-slate-800 dark:bg-slate-900 text-slate-100 p-4 rounded-lg my-4 overflow-x-auto;
+  :deep(th),
+  :deep(td) {
+    padding: 0.5rem;
+    text-align: left;
+    border: 1px solid var(--app-border);
   }
 
-  code {
-    @apply font-mono text-sm;
+  :deep(th) {
+    background: var(--app-bg-surface);
+    font-weight: 700;
   }
 
-  hr {
-    @apply my-6 border-t border-slate-200 dark:border-slate-700;
+  :deep(pre) {
+    margin: 1rem 0;
+    overflow-x: auto;
+    border-radius: 8px;
+  }
+
+  :deep(code) {
+    font-family: var(--app-font-mono);
+    font-size: 0.875rem;
+  }
+
+  :deep(hr) {
+    margin: 1.5rem 0;
+    border-top: 1px solid var(--app-border);
   }
 }
 

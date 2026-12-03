@@ -1,35 +1,41 @@
 <template>
-  <div class="deepseek-models-container">
-    <Handle-ToolBar @queryTableData="handleGetBalance">
-      <el-button size="small" type="primary" @click="handleGetBalance">获取余额</el-button>
-    </Handle-ToolBar>
-    <el-table
-      border
-      :data="deepseekModelsListInfo.tableData"
-      style="width: 100%"
-      v-loading="loadingModel"
-    >
-      <el-table-column prop="id" label="模型名称" />
-      <el-table-column prop="object" label="类型" />
-      <el-table-column prop="owned_by" label="来源" />
-      <el-table-column prop="created" label="注册时间">
-        <template #default="{ row }">
-          {{ row.created == 0 ? '未知' : row.created }}
-        </template>
-      </el-table-column>
-      <el-table-column fixed="right" label="操作" width="150">
-        <template #default="{ row }">
-          <el-button link type="primary" size="small" @click="handleStartChat(row)"
-            >开始对话</el-button
-          >
-        </template>
-      </el-table-column>
-    </el-table>
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1 class="page-header__title">DeepSeek 模型</h1>
+        <p class="page-header__desc">查看可用模型并开始对话</p>
+      </div>
+      <div>
+        <el-button type="primary" @click="handleGetBalance">获取余额</el-button>
+        <el-button @click="handleGetModels">刷新</el-button>
+      </div>
+    </header>
+
+    <div class="table-card">
+      <el-table
+        :data="deepseekModelsListInfo.tableData"
+        style="width: 100%"
+        v-loading="loadingModel"
+      >
+        <el-table-column prop="id" label="模型名称" />
+        <el-table-column prop="object" label="类型" />
+        <el-table-column prop="owned_by" label="来源" />
+        <el-table-column prop="created" label="注册时间">
+          <template #default="{ row }">
+            {{ row.created == 0 ? '未知' : row.created }}
+          </template>
+        </el-table-column>
+        <el-table-column fixed="right" label="操作" width="150">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="handleStartChat(row)">开始对话</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import HandleToolBar from '@/components/handle-toolbar/index.vue'
 import { reactive, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSystemInfoStore } from '@store'
@@ -88,11 +94,3 @@ onMounted(() => {
   handleGetModels()
 })
 </script>
-<style lang="less" scoped>
-.deepseek-models-container {
-  padding: 16px;
-  background-color: var(--el-bg-color);
-  min-height: 100%;
-  border-radius: 4px;
-}
-</style>
