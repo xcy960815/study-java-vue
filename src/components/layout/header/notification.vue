@@ -85,10 +85,11 @@ const handleMarkAllRead = () => {
 const handleClear = async () => {
   try {
     await ElMessageBox.confirm('确认清空所有通知吗？', '提示', { type: 'warning' })
-    notificationStore.clearNotifications()
   } catch {
-    // 用户取消
+    // 用户取消或关闭确认框时 ElMessageBox 会 reject
+    return
   }
+  notificationStore.clearNotifications()
 }
 </script>
 

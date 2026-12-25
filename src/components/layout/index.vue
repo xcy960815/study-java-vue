@@ -27,10 +27,7 @@ import { useSystemInfoStore } from '@store'
 import LayoutHeader from './header/index.vue'
 import LayoutMenu from './menu/index.vue'
 import { useOrderNotifications } from '@/composables/useOrderNotifications'
-// import zhCn from 'element-plus/lib/locale/lang/zh-cn'
-// @ts-ignore
-import locale from 'element-plus/dist/locale/zh-cn.mjs'
-// let  locale=zhCn
+import locale from 'element-plus/es/locale/lang/zh-cn'
 const route = useRoute()
 const systemInfoStore = useSystemInfoStore()
 const keepLiveList = computed(() => systemInfoStore.getKeepLiveList)

@@ -10,7 +10,7 @@ const modules = import.meta.glob('@/views/**/*.vue') as Record<
 /**
  * 获取组件
  * @param path {string} 路径
- * @returns {any} 组件
+ * @returns {Component} 组件
  */
 const getComponent = (path: string) => {
   const component = modules[`/src/${path}`]

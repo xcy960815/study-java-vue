@@ -150,8 +150,8 @@ const runBenchmark = async () => {
   running.value = true
   try {
     result.value = await runVirtualThreadBenchmark(form.value)
-  } catch (error) {
-    // 失败提示由 request 拦截器统一弹出
+  } catch {
+    // request 拦截器已统一弹出错误提示，此处吸收 rejection 避免控制台未捕获异常
   } finally {
     running.value = false
   }

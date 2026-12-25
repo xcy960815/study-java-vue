@@ -36,15 +36,10 @@ export class FetchOpenAITransport implements AI.OpenAITransport {
 
       try {
         const data = await response.text()
-        const json = JSON.parse(data)
-
-        if (json.error?.message) {
-          errorMessage = json.error.message
-        } else {
-          errorMessage = data
-        }
+        const json = JSON.parse(data) as { error?: { message?: string } } | null
+        errorMessage = json?.error?.message || data
       } catch {
-        // ignore json parse error and keep the original status text
+        // 响应体读取或 JSON 解析失败时保留原始 statusText
       }
 
       throw new AiError(errorMessage, errorOption)

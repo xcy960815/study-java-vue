@@ -19,7 +19,6 @@ import { notificationStore as useNotificationStore } from './modules/notificatio
 
 // // 动态加载 store 模块并导出
 // const modules = import.meta.glob('./*.ts', { eager: true }) //as Record<string, PiniaStore>
-// console.log("modules", modules);
 
 // // 通过动态导入，将所有 store 批量导出
 // for (const path in modules) {

@@ -150,13 +150,9 @@ const handleSubmit = async () => {
 const handleDelete = (row: GoodsCategoryVo) => {
   ElMessageBox.confirm(`确认删除分类「${row.categoryName}」？`, '警告', { type: 'warning' })
     .then(async () => {
-      try {
-        await goodsModule.deleteGoodsCategory(row.categoryId)
-        ElMessage.success('删除成功')
-        await loadTree()
-      } catch {
-        // 失败提示由请求拦截器弹出
-      }
+      await goodsModule.deleteGoodsCategory(row.categoryId)
+      ElMessage.success('删除成功')
+      await loadTree()
     })
     .catch(() => undefined)
 }

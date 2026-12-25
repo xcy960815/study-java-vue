@@ -5,7 +5,7 @@
  * @returns {MethodDecorator}
  */
 export function Debounce(delay: number, immediate = false) {
-  return function <A extends any[]>(
+  return function <A extends unknown[]>(
     _target: Object,
     _propertyKey: string | symbol,
     descriptor: TypedPropertyDescriptor<(...args: A) => unknown>
@@ -50,8 +50,8 @@ export function Debounce(delay: number, immediate = false) {
  * @returns {MethodDecorator}
  */
 export function Throttle(delay: number, leading: boolean = true) {
-  return function <A extends any[], R>(
-    _target: any,
+  return function <A extends unknown[], R>(
+    _target: object,
     _propertyKey: string | symbol,
     descriptor: TypedPropertyDescriptor<(...args: A) => Promise<R>>
   ) {
@@ -100,7 +100,7 @@ export function Throttle(delay: number, leading: boolean = true) {
  * @param delay {number} 延迟时间
  * @returns {Function}
  */
-export function debounce<F extends (...args: any[]) => any>(
+export function debounce<F extends (...args: never[]) => unknown>(
   func: F,
   delay: number
 ): (...args: Parameters<F>) => ReturnType<F> {
@@ -114,7 +114,7 @@ export function debounce<F extends (...args: any[]) => any>(
     return new Promise<ReturnType<F>>((resolve) => {
       // 延迟执行传入的函数
       timeoutId = setTimeout(() => {
-        resolve(func.apply(context, args))
+        resolve(func.apply(context, args) as ReturnType<F>)
       }, delay)
     })
   }
@@ -128,7 +128,7 @@ export function debounce<F extends (...args: any[]) => any>(
  * @param delay {number} 延迟时间
  * @returns {Function}
  */
-export function throttle<F extends (...args: any[]) => any>(
+export function throttle<F extends (...args: never[]) => unknown>(
   func: F,
   delay: number
 ): (...args: Parameters<F>) => ReturnType<F> {

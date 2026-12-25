@@ -1,13 +1,19 @@
 import { onMounted, onUnmounted, type Ref } from 'vue'
 
+type ButtonRefTarget = HTMLElement | { $el?: HTMLElement } | null | undefined
+
 /**
  * 登录按钮躲避动画 Composable
  * @param isFormIncomplete 表单是否未完成 (Computed or Ref boolean)
- * @param buttonRef 按钮的 Vue Ref 实例
+ * @param buttonRef 按钮 DOM 或组件实例的 Vue Ref
  */
-export const useLoginButtonAnimation = (isFormIncomplete: Ref<boolean>, buttonRef: Ref<any>) => {
+export const useLoginButtonAnimation = (
+  isFormIncomplete: Ref<boolean>,
+  buttonRef: Ref<ButtonRefTarget>
+) => {
   onMounted(() => {
-    const button = buttonRef.value?.$el || buttonRef.value
+    const target = buttonRef.value
+    const button = target instanceof HTMLElement ? target : target?.$el
     if (!button) return
 
     const distanceBetween = (p1x: number, p1y: number, p2x: number, p2y: number) => {

@@ -74,7 +74,6 @@ export const systemInfoStore = defineStore<
       const currenHistoryItem = this.historyList.find(
         (item) => item.fullPath === historyItem.fullPath
       )
-      // console.log("this.historyList", JSON.parse(JSON.stringify(this.historyList)));
       // if(historyItem.openMore) return
       if (!!currenHistoryItem) {
         const currenHistoryIndex = this.historyList.findIndex(

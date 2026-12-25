@@ -58,7 +58,6 @@ const fetchFileStructure = async () => {
       const result = await response.json()
       if (result && result.code === 200) {
         fileStructureData.value = result.data
-        console.log('fileStructureData.value', fileStructureData.value)
       }
     }
   } else {
@@ -73,7 +72,6 @@ const fetchFileStructure = async () => {
 
 const localModelValue = computed({
   get() {
-    console.log('localModelValue', props.modelValue)
     return props.modelValue
   },
   set(value) {

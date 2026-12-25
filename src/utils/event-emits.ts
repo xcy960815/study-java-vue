@@ -6,12 +6,14 @@ type EventsList = {
   'order-paid': (event: OrderPaidEvent) => void
 }
 
-type Listener<T extends (...args: any[]) => any> = {
+type EventHandler = (...args: never[]) => unknown
+
+type Listener<T extends EventHandler> = {
   fn: T
   once?: boolean
 }
 
-class TypedEventEmitter<Events extends Record<string, (...args: any[]) => any>> {
+class TypedEventEmitter<Events extends Record<string, EventHandler>> {
   private events: { [K in keyof Events]?: Listener<Events[K]>[] } = {}
   private errorHandler?: (err: unknown, eventName: keyof Events) => void
 
@@ -101,7 +103,7 @@ class TypedEventEmitter<Events extends Record<string, (...args: any[]) => any>> 
 
     for (const { fn, once } of listeners) {
       try {
-        const result = fn(...args)
+        const result = fn(...args) as ReturnType<Events[K]>
         results.push(result)
       } catch (err) {
         this.errorHandler?.(err, eventName)
@@ -129,7 +131,7 @@ class TypedEventEmitter<Events extends Record<string, (...args: any[]) => any>> 
 
     for (const { fn, once } of listeners) {
       try {
-        const result = await fn(...args)
+        const result = (await fn(...args)) as Awaited<ReturnType<Events[K]>>
         results.push(result)
       } catch (err) {
         this.errorHandler?.(err, eventName)

@@ -143,6 +143,7 @@ function safeReadPreferences(): AppearancePreferences {
       stored = JSON.parse(raw) as Partial<AppearancePreferences>
     }
   } catch {
+    // 存储访问受限或历史偏好 JSON 损坏时回退默认配置
     stored = {}
   }
 
@@ -162,7 +163,7 @@ function safeReadPreferences(): AppearancePreferences {
         mode = legacyScheme
       }
     } catch {
-      // 忽略读取失败
+      // 受限环境下 localStorage 读取可能抛错，忽略并沿用默认模式
     }
   }
 
@@ -194,7 +195,7 @@ function safePersistPreferences(preferences: AppearancePreferences): void {
   try {
     localStorage.setItem(STORAGE_KEYS.SYSTEM_THEME_COLOR, JSON.stringify(preferences))
   } catch {
-    // 忽略写入失败
+    // 存储配额已满或受限环境写入会抛错，静默降级为仅内存态生效
   }
 }
 
